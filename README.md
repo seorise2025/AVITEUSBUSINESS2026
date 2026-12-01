@@ -156,7 +156,7 @@ Visitors can book the free 20-minute review straight into the Aviteus diary. Goo
 
 **Plan note.** A free Gmail account gets a basic booking page. Google Workspace (Business Standard and above, or Workspace Individual) adds reminders, custom questions, several booking pages and removes Google branding. Use a business account, not a personal one, so bookings land in the Aviteus diary. Check the current plan limits in Google's help pages before choosing.
 
-**Tracking.** Google's booking page sits in a frame, so GA4 cannot see the moment a booking is made. The site tracks `booking_calendar_open`. Count real bookings in Google Calendar, or add an automation (for example Zapier: new booking > notify the team and add the lead to the CRM).
+**Tracking.** Google's booking page sits in a frame, so GA4 cannot see the moment a booking is made. The site tracks `booking_calendar_open`. Count real bookings in Google Calendar. The Zapier alerts and lead logging (Google Sheet and Zoho CRM) are planned in `docs/booking-automation.md`, with what is still needed to switch them on.
 
 ## Founder
 
