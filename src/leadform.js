@@ -129,14 +129,18 @@
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function bookBtn(label, style) {
+    var u = document.body.getAttribute('data-booking');
+    return u ? '<a class="av-btn av-btn--' + (style || 'ember') + '" href="' + esc(u) + '" target="_blank" rel="noopener" data-booking-open>' + label + '</a>' : '';
+  }
   function wa() { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hi Aviteus, I have a question about your services.'); }
   function showStatus(kind, ref) {
     var first = val('name').split(/\s+/)[0] || '';
     var method = { email: 'email', phone: 'phone', whatsapp: 'WhatsApp' }[val('reply_method') || 'email'];
     var html;
-    if (kind === 'ok') html = '<h2 tabindex="-1">Thanks, ' + esc(first) + '. We have your enquiry.</h2><p>Your reference is <b class="av-num">' + esc(ref || '') + '</b>. We will reply by ' + method + ', using the details you gave. If it is urgent, call <a class="tlink" href="tel:02046288209">' + PHONE + '</a>, Monday to Friday, 9am to 5pm.</p><div class="actions"><a class="av-btn av-btn--outline" href="' + wa() + '" target="_blank" rel="noopener">Chat on WhatsApp</a></div>';
+    if (kind === 'ok') html = '<h2 tabindex="-1">Thanks, ' + esc(first) + '. We have your enquiry.</h2><p>Your reference is <b class="av-num">' + esc(ref || '') + '</b>. We will reply by ' + method + ', using the details you gave. If it is urgent, call <a class="tlink" href="tel:02046288209">' + PHONE + '</a>, Monday to Friday, 9am to 5pm.</p>' + (document.body.getAttribute('data-booking') ? '<p>Want to lock in your call now? Pick a time and Google Calendar sends you a Google Meet link straight away.</p>' : '') + '<div class="actions">' + bookBtn('Pick your call time') + '<a class="av-btn av-btn--outline" href="' + wa() + '" target="_blank" rel="noopener">Chat on WhatsApp</a></div>';
     else if (kind === 'rate') html = '<h2 tabindex="-1">Please wait a minute</h2><p>You have sent several enquiries in a short time. Please wait a minute and try again, or message us on WhatsApp.</p><div class="actions"><a class="av-btn av-btn--outline" href="' + wa() + '" target="_blank" rel="noopener">Chat on WhatsApp</a></div>';
-    else html = '<h2 tabindex="-1">We could not send your enquiry just now</h2><p>Your details are still here. Please try again, or message us on WhatsApp.</p><div class="actions"><button type="button" class="av-btn av-btn--ember" data-retry>Try again</button><a class="av-btn av-btn--outline" href="' + wa() + '" target="_blank" rel="noopener">Chat on WhatsApp</a></div>';
+    else html = '<h2 tabindex="-1">We could not send your enquiry just now</h2><p>Your details are still here. Please try again' + (document.body.getAttribute('data-booking') ? ', book a call time instead,' : '') + ' or message us on WhatsApp.</p><div class="actions"><button type="button" class="av-btn av-btn--ember" data-retry>Try again</button>' + bookBtn('Book a call time instead', 'outline') + '<a class="av-btn av-btn--outline" href="' + wa() + '" target="_blank" rel="noopener">Chat on WhatsApp</a></div>';
     status.innerHTML = html; status.classList.add('is-shown');
     if (kind === 'ok') form.hidden = true;
     status.querySelector('h2').focus();

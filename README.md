@@ -129,6 +129,35 @@ It must answer with:
 
 Add the Turnstile site key in `src/site.js` (`CONFIG.turnstileSiteKey`) and load the Turnstile script once the backend checks it.
 
+## Booking: Google Calendar and Google Meet
+
+Visitors can book the free 20-minute review straight into the Aviteus diary. Google Calendar hosts the booking page, shows only free times, sends the invite and adds a Google Meet link to every booking. There is no server to run.
+
+**Where it shows (once a link is set):**
+- Contact page: a "Pick a time that suits you" section (`#book`), and a "Pick a time now" line in the hero.
+- Lead form, on every page: the thank-you state offers "Pick your call time". The error state offers "Book a call time instead", so a visitor can still book while the form backend is missing.
+- Structured data: `ReserveAction` on the Contact page.
+
+**Privacy:** nothing from Google loads until the visitor clicks "Show available times" (or a booking button). The privacy notice and cookie page say so.
+
+**Until a link is set, the public site shows nothing.** The claude.ai preview shows the layout with a setup note.
+
+### Set it up (about 15 minutes, in the Aviteus Google account)
+
+1. Google Calendar > **Create > Appointment schedule**.
+2. Title: "Free 20-minute review". Duration: 20 minutes.
+3. Availability: Monday to Friday, 9am to 5pm, time zone Europe/London (this matches the copy on the site).
+4. Scheduling settings: booking window 4 weeks ahead, minimum notice 4 hours, 10-minute buffer, a daily limit you can keep.
+5. Location and conferencing: **Google Meet video conferencing**. Google then adds a Meet link to every booking.
+6. Booking form: name and email come as standard. Add phone, "Business name" and "What do you need help with?" if your plan allows custom questions.
+7. Confirmations and reminders: turn on email reminders (for example 24 hours and 1 hour before) if your plan allows.
+8. Save, then **Share > Website embed > Inline schedule**. Copy the link inside `src="..."`. It starts `https://calendar.google.com/calendar/appointments/schedules/`.
+9. Paste it into `booking.google_calendar_url` in `src/data.json` and rebuild.
+
+**Plan note.** A free Gmail account gets a basic booking page. Google Workspace (Business Standard and above, or Workspace Individual) adds reminders, custom questions, several booking pages and removes Google branding. Use a business account, not a personal one, so bookings land in the Aviteus diary. Check the current plan limits in Google's help pages before choosing.
+
+**Tracking.** Google's booking page sits in a frame, so GA4 cannot see the moment a booking is made. The site tracks `booking_calendar_open`. Count real bookings in Google Calendar, or add an automation (for example Zapier: new booking > notify the team and add the lead to the CRM).
+
 ## Founder
 
 The About page opens with "Meet Vikas Pandey", the founder and CEO's own words (supplied 24 Nov 2026), with a "Discuss your accounting needs" button and a link to his LinkedIn profile. Home and Contact link to it. Until a photo is supplied, it shows his initials. To add the photo: save the original (square, at least 600 x 600 px) as `src/static/img-vikas-pandey.jpg`, set `founder.photo` to `/assets/img/vikas-pandey.jpg` in `src/data.json`, and rebuild.
@@ -227,5 +256,6 @@ Run `python3 src/link_audit.py` after any copy change. It counts contextual link
 - [ ] Vikas approves: the "Done and due" report as standard, the free review, the "we're new" wording, the origin story, referring poor-fit leads
 - [ ] Accounting reviewer signs off every deadline on the Payroll, VAT and finder pages
 - [ ] WhatsApp link tested on iPhone, Android and desktop
+- [ ] Google Calendar appointment schedule created in the Aviteus account (Google Meet on), link added to `data.json`, one test booking made and cancelled
 - [ ] Non-www to www redirect set at DNS or host level
 - [ ] Tag Manager ID added, Search Console verified, sitemap submitted

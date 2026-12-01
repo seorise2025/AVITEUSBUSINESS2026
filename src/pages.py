@@ -1,7 +1,7 @@
 """Page content. Public copy is taken word for word from the Website Copy Deck (24 Nov 2026).
 Blocks that wait on approval or proof read from data.json and stay hidden until filled."""
 from html import escape
-from layout import (lead_form, lead_section, SERVICE_MAP, ALSO_AVAILABLE, REG_OFFICE, SITE, PHONE, PHONE_TEL, WA_DISPLAY, EMAIL, ADDRESS, COMPANY_NO, CH_URL, ARROW, PULSE,
+from layout import (lead_form, lead_section, booking_block, booking_url, SERVICE_MAP, ALSO_AVAILABLE, REG_OFFICE, SITE, PHONE, PHONE_TEL, WA_DISPLAY, EMAIL, ADDRESS, COMPANY_NO, CH_URL, ARROW, PULSE,
                     book_btn, wa_btn, wa, faq_html, faq_ld, breadcrumb_ld, crumbs_html, page)
 
 
@@ -331,6 +331,7 @@ def contact(data):
     <div class="c-intro">
       <h1 id="h1">Book your free 20-minute review</h1>
       <p class="lead">Bring one problem. Books behind, payroll that eats your month, a VAT deadline you are worried about. We will look at it with you and give you a straight answer.</p>
+      <p class="c-quick mt-5"{'' if booking_url(data) else ' hidden data-booking-preview'}>Already know you want a call? <a class="tlink" href="#book" data-booking-jump>Pick a time now</a> and get a Google Meet link straight away.</p>
     </div>
 
     <div class="c-form">
@@ -356,6 +357,8 @@ def contact(data):
     </div>
   </div>
 </section>
+
+{booking_block(data)}
 
 <section class="section section--alt" aria-labelledby="reach-h">
   <div class="wrap split">
@@ -392,7 +395,7 @@ def contact(data):
     return page(path="/contact", title="Book a Free 20-Minute Review | Aviteus Business Solutions",
                 description="Tell us what you need help with. In 20 minutes we will show you what is behind, what is due next, and whether Aviteus is the right fit.",
                 h_active="contact", body_html=css + body, sticky=False, page_type="contact",
-                ld=[{"@type": "ContactPage", "url": f"{SITE}/contact", "name": "Book your free 20-minute review", "about": {"@id": f"{SITE}/#business"}, "inLanguage": "en-GB"}, breadcrumb_ld([("Home", "/"), ("Book a review", "/contact")])], data=data)
+                ld=[{"@type": "ContactPage", "url": f"{SITE}/contact", "name": "Book your free 20-minute review", "about": {"@id": f"{SITE}/#business"}, "inLanguage": "en-GB", **({"potentialAction": {"@type": "ReserveAction", "name": "Book a free 20-minute review", "target": {"@type": "EntryPoint", "urlTemplate": booking_url(data)}}} if booking_url(data) else {})}, breadcrumb_ld([("Home", "/"), ("Book a review", "/contact")])], data=data)
 
 
 # ---------------------------------------------------------------- Payroll
@@ -1038,6 +1041,7 @@ def privacy(data):
 <li><b>If you tick the email box:</b> your email address, to send occasional emails about UK tax deadlines and changes.</li>
 <li><b>If you accept analytics cookies:</b> how pages are used, through Google Analytics. See our <a class="tlink" href="/cookies">cookie details</a>.</li>
 <li><b>If you message us on WhatsApp:</b> your number and the messages you send.</li>
+<li><b>If you book a call through our booking calendar:</b> your name, email, any answers you give on the booking form, and the time you choose. Google Calendar handles the booking and creates the Google Meet link for the call.</li>
 </ul>
 <p>The deadline finder works in your browser. Nothing you choose in it is saved or sent to us.</p>
 
@@ -1049,7 +1053,7 @@ def privacy(data):
 </ul>
 
 <h2>Who we share it with</h2>
-<p>{todo("the final list of processors and the agreements with each. The strategy pack names: Zoho CRM, the email service that sends enquiry notifications, SEO Rise (website support and lead notifications), Google Analytics, Cloudflare Turnstile spam checks, and WhatsApp (Meta) for chats.")}</p>
+<p>{todo("the final list of processors and the agreements with each. The strategy pack names: Zoho CRM, the email service that sends enquiry notifications, SEO Rise (website support and lead notifications), Google Analytics, Cloudflare Turnstile spam checks, WhatsApp (Meta) for chats, and Google Calendar and Google Meet for booked calls.")}</p>
 <p>We do not sell your data.</p>
 
 <h2>Where your data is handled</h2>
@@ -1087,6 +1091,9 @@ def cookies(data):
 <tr><th scope="row">_ga_ followed by an ID</th><td>Google Analytics. Keeps track of a visit. Expires after 2 years.</td></tr>
 <tr><th scope="row">av_first</th><td>The first page you visited, so an enquiry shows which page helped. Saved in your browser for this visit only.</td></tr>
 </table>
+
+<h2>If you open the booking calendar</h2>
+<p>The booking calendar on our contact page is a Google Calendar page. Nothing from Google loads until you click "Show available times". After that, Google may set its own cookies, under <a class="tlink" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a>.</p>
 
 <h2>Spam protection on the enquiry form</h2>
 <p><span class="todo">To confirm: once the enquiry form goes live, Cloudflare Turnstile checks that a real person is sending it. List what it stores here.</span></p>

@@ -44,5 +44,9 @@
   "content_updated": "2026-11-24",
   "_content_updated_note": "Date the page copy last really changed. Used for sitemap lastmod and WebPage dateModified. Update it only when content changes, never on every build.",
   "indexnow_key": "21a3960ab9ad3caaa942fd01b0b59ea5",
-  "_indexnow_note": "Public IndexNow key. The build writes /<key>.txt. After launch, ping https://api.indexnow.org/indexnow with changed URLs so Bing and others recrawl fast."
+  "_indexnow_note": "Public IndexNow key. The build writes /<key>.txt. After launch, ping https://api.indexnow.org/indexnow with changed URLs so Bing and others recrawl fast.",
+  "booking": {
+    "google_calendar_url": null,
+    "_note": "Paste the link of the Google Calendar appointment schedule (Google Calendar > Create > Appointment schedule > Share > Website embed). Use the long link that starts https://calendar.google.com/calendar/appointments/schedules/ so it can show inside the page. A short calendar.app.google link also works, but opens in a new tab. Until a link is set, no booking block appears on the public site. Each booking gets a Google Meet link automatically when 'Google Meet video conferencing' is ticked in the schedule."
+  }
 }

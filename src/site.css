@@ -524,3 +524,20 @@ body.nav-open .sticky-bar { display: none !important; }
 .wa-hint[hidden] { display: none !important; }
 /* Phones with the sticky bar already have WhatsApp there: no second button */
 @media (max-width: 760px) { body.has-sticky .wa-widget { display: none !important; } .wa-fab span { display: none; } .wa-fab { padding: 0 var(--space-4); } }
+
+/* ---------- Google Calendar booking block ---------- */
+.book { scroll-margin-top: 88px; }
+.book-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8, 48px); align-items: start; }
+.book-intro .av-eyebrow { margin-bottom: var(--space-3, 12px); }
+.book-frame { min-width: 0; border: 1px solid var(--line, #e3e3e3); border-radius: var(--radius-l); background: var(--ground); box-shadow: var(--shadow-lift); overflow: hidden; min-height: 460px; display: flex; }
+.book-gate { margin: auto; padding: var(--space-8, 48px) var(--space-6, 32px); text-align: center; max-width: 440px; }
+.book-gate svg { color: var(--ember, #d35f00); margin: 0 auto var(--space-4, 16px); display: block; }
+.book-gate-title { font-size: 22px; line-height: 28px; font-weight: 600; color: var(--ink, #1a1a1a); margin-bottom: var(--space-5, 20px); }
+.book-gate code { font-size: 13px; background: var(--ground-sunk); padding: 1px 6px; border-radius: 6px; }
+.book-iframe { width: 100%; height: 720px; border: 0; display: block; }
+.c-quick { font-size: 17px; }
+@media (max-width: 900px) {
+  .book-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-6, 32px); }
+  .book-frame { min-height: 380px; }
+  .book-iframe { height: 780px; }
+}

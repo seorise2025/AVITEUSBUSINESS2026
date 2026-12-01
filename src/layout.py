@@ -351,6 +351,53 @@ def lead_section(preselect=(), heading="Get your free 20-minute review", lead="T
 </section>'''
 
 
+def booking_url(data):
+    """The Google Calendar appointment schedule link, or None. Only Google booking links are accepted."""
+    u = ((data.get("booking") or {}).get("google_calendar_url") or "").strip()
+    ok = u.startswith("https://calendar.google.com/calendar/appointments/") or u.startswith("https://calendar.app.google/")
+    return u if ok else None
+
+
+def booking_embed(u):
+    """Long schedule links can sit inside the page (Google's embed uses ?gv=true). Short links open in a new tab."""
+    if not u or not u.startswith("https://calendar.google.com/calendar/appointments/"):
+        return ""
+    return u + ("&" if "?" in u else "?") + "gv=true"
+
+
+def booking_block(data):
+    """Pick-a-time section. Google Calendar loads only after a click (privacy), and every booking gets a Google Meet link."""
+    u = booking_url(data)
+    vis = "" if u else ' hidden data-booking-preview'
+    href = escape(u or "#book")
+    embed = escape(booking_embed(u)) if u else ""
+    return f'''<section class="section book" id="book" aria-labelledby="book-h"{vis}>
+  <div class="wrap book-grid">
+    <div class="book-intro">
+      <p class="av-eyebrow">Free · 20 minutes · Google Meet</p>
+      <h2 id="book-h">Pick a time that suits you</h2>
+      <p class="lead">Choose a free 20-minute slot from our live diary. Google Calendar sends your invite with a Google Meet link straight away. No emails back and forth.</p>
+      <ul class="ticks mt-5">
+        <li><b>Only free times are shown.</b> Monday to Friday, 9am to 5pm UK time.</li>
+        <li><b>A Google Meet link in your invite.</b> Join from your browser or phone. Nothing to install.</li>
+        <li><b>Change it in one click.</b> Reschedule or cancel from the confirmation email.</li>
+      </ul>
+      <p class="mt-5 small">Prefer to tell us about your business first? <a class="tlink" href="#review">Use the short form</a>, and we will come to the call prepared.</p>
+    </div>
+    <div class="book-frame">
+      <div class="book-gate" id="book-gate">
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8.5 14.5l2.2 2.2 4.8-4.8"/></svg>
+        <p class="book-gate-title">See this week's free times</p>
+        <button class="av-btn av-btn--ember" type="button" data-booking-load data-placement="booking_block">Show available times</button>
+        <p class="small mt-4">Times load from Google Calendar after you click. <a class="tlink" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a> applies.</p>
+        <p class="small mt-2"><a class="tlink" href="{href}" target="_blank" rel="noopener" data-booking-newtab data-placement="booking_block">Open the booking page in a new tab</a></p>
+      </div>
+      <iframe class="book-iframe" hidden title="Book a free 20-minute review: available times" data-src="{embed}"></iframe>
+    </div>
+  </div>
+</section>'''
+
+
 WA_WIDGET = f'''<div class="wa-widget" id="wa-widget" hidden>
   <div class="wa-panel" id="wa-panel" role="dialog" aria-labelledby="wa-title" hidden>
     <div class="wa-top"><div><p class="wa-title" id="wa-title">Aviteus Business Solutions</p><p class="wa-sub">We reply within one business day</p></div><button class="wa-close" type="button" data-wa-close aria-label="Close WhatsApp chat">×</button></div>
@@ -410,6 +457,8 @@ def page(*, path, title, description, h_active, body_html, ld, data, page_type, 
     ogt = og_title or "Aviteus Business Solutions · Know what's done. Know what's due."
     ogd = og_desc or "Monthly bookkeeping, payroll and VAT for UK owner-managed businesses, with a written scope and one named manager."
     canon = "" if noindex else f'<link rel="canonical" href="{canonical}">'
+    _bu = booking_url(data)
+    booking_attr = f' data-booking="{escape(_bu)}" data-booking-embed="{escape(booking_embed(_bu))}"' if _bu else ""
     return f'''<!doctype html>
 <html lang="en-GB" data-theme="light">
 <head>
@@ -438,7 +487,7 @@ def page(*, path, title, description, h_active, body_html, ld, data, page_type, 
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">{ld_json}</script>
 </head>
-<body class="av" data-page="{page_type}" data-service="{service}">
+<body class="av" data-page="{page_type}" data-service="{service}"{booking_attr}>
 <a class="skip" href="#main">Skip to content</a>
 {header(h_active)}
 <main id="main">

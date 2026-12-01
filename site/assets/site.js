@@ -146,6 +146,45 @@
     });
   }
 
+  // ---------- Google Calendar booking (Google Meet link added by Google to every booking) ----------
+  // Nothing from Google loads until the visitor asks for it (privacy). Without a booking link the block stays hidden.
+  var bookUrl = body.getAttribute('data-booking') || '';
+  var bookEmbed = body.getAttribute('data-booking-embed') || '';
+  var bookSec = doc.getElementById('book');
+  if (!bookUrl && window.AV_ARTIFACT) {
+    // claude.ai preview only: show the layout with a clear setup note in place of the calendar.
+    doc.querySelectorAll('[data-booking-preview]').forEach(function (el) { el.hidden = false; });
+    var gate = doc.getElementById('book-gate');
+    if (gate) gate.innerHTML = '<p class="book-gate-title">Your Google Calendar booking page appears here</p><p class="small mt-4">Preview only. Add the appointment schedule link to <code>booking.google_calendar_url</code> in data.json and rebuild. Visitors then see your live free times, and every booking gets a Google Meet link automatically.</p>';
+  }
+  function loadBooking() {
+    if (!bookSec || !bookUrl) return false;
+    var frame = bookSec.querySelector('.book-iframe');
+    if (!bookEmbed || !frame) { window.open(bookUrl, '_blank', 'noopener'); return true; }
+    if (frame.hidden) {
+      frame.src = frame.getAttribute('data-src') || bookEmbed;
+      frame.hidden = false;
+      var g = doc.getElementById('book-gate'); if (g) g.hidden = true;
+    }
+    track('booking_calendar_open', { placement: 'booking_block' });
+    return true;
+  }
+  function openBooking() {
+    if (!bookUrl) return false;
+    if (bookSec) { bookSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadBooking(); return true; }
+    window.open(bookUrl, '_blank', 'noopener');
+    track('booking_calendar_open', { placement: 'new_tab' });
+    return true;
+  }
+  window.AVBooking = { url: bookUrl, open: openBooking };
+  doc.addEventListener('click', function (e) {
+    if (e.target.closest('[data-booking-load]')) { e.preventDefault(); loadBooking(); return; }
+    var j = e.target.closest('[data-booking-jump], [data-booking-open]');
+    if (j && bookUrl) { e.preventDefault(); openBooking(); return; }
+    if (e.target.closest('[data-booking-newtab]')) track('booking_calendar_open', { placement: 'new_tab' });
+  });
+  if (bookUrl && location.hash === '#book') loadBooking();
+
   // ---------- WhatsApp widget ----------
   var waBox = doc.getElementById('wa-widget');
   if (waBox) {
